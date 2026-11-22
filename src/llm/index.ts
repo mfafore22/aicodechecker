@@ -1,27 +1,16 @@
-// Picks the AI service from the environment. To add a service, implement LLMProvider
+// Picks the AI service from the settings. To add a service, implement LLMProvider
 // in its own file and add a case here.
 
-import { AnthropicProvider, type Effort } from "./anthropic.js";
+import type { LLMConfig } from "../config.js";
+import { AnthropicProvider } from "./anthropic.js";
 import type { LLMProvider } from "./provider.js";
 
-const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh", "max"];
-
-export function createLLMProvider(env: NodeJS.ProcessEnv = process.env): LLMProvider {
-  const provider = env.LLM_PROVIDER || "anthropic";
-  const effort = (env.LLM_EFFORT || "medium") as Effort;
-  if (!EFFORTS.includes(effort)) {
-    throw new Error(`LLM_EFFORT must be one of ${EFFORTS.join(", ")}; got "${effort}".`);
-  }
-
-  switch (provider) {
+export function createLLMProvider(config: LLMConfig): LLMProvider {
+  switch (config.provider) {
     case "anthropic":
-      return new AnthropicProvider({
-        apiKey: env.ANTHROPIC_API_KEY,
-        model: env.LLM_MODEL || "claude-haiku-5-5",
-        effort,
-      });
+      return new AnthropicProvider({ apiKey: config.apiKey, model: config.model, effort: config.effort });
     default:
-      throw new Error(`Unknown LLM_PROVIDER "${provider}". Supported: anthropic.`);
+      throw new Error(`Unknown LLM_PROVIDER "${config.provider}". Supported: anthropic.`);
   }
 }
 

@@ -71,7 +71,7 @@ export async function buildReviewPlan(
   const { llm } = deps;
   const reviewed = llm
     ? await summarizeChunks({ ...deps, llm }, pr, chunks)
-    : chunks.map((c): ReviewedChunk => (c.skimOnly ? c : { ...c, summaryError: "AI summaries were turned off" }));
+    : chunks;
   const overview = llm ? await writeOverview({ ...deps, llm }, pr, reviewed) : undefined;
   const body = renderReviewPlan({ owner: pr.owner, repo: pr.repo, number: pr.number, overview, chunks: reviewed });
   return { body, chunks: reviewed };

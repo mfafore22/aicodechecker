@@ -40,6 +40,19 @@ describe("renderReviewPlan", () => {
     expect(renderReviewPlan({ ...pr, chunks })).toContain("_Summary unavailable: rate limited._");
   });
 
+  it("shows only the title when AI summaries are turned off", () => {
+    const chunks = sampleChunks().map((c) => (c.skimOnly ? c : { ...c, summary: undefined }));
+    const md = renderReviewPlan({ ...pr, chunks });
+    expect(md).toContain("- [ ] **1. Logic: src/api**\n");
+    expect(md).not.toContain("Summary unavailable");
+  });
+
+  it("states the reading order the chunker actually uses", () => {
+    expect(renderReviewPlan({ ...pr, chunks: sampleChunks() })).toContain(
+      "Read the chunks in this order: types and interfaces → logic → config → tests → docs.",
+    );
+  });
+
   it("stays under GitHub's comment size limit for huge PRs", () => {
     const [chunk] = sampleChunks();
     const many = Array.from({ length: 3000 }, (_, i) => ({ ...chunk, id: `c${i}`, title: `Logic: folder${i}` }));

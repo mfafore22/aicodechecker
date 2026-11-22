@@ -3,6 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import type { Effort } from "../config.js";
 import type { ChunkSummary } from "../types.js";
 import {
   CHUNK_SYSTEM_PROMPT,
@@ -16,8 +17,6 @@ import {
   type LLMProvider,
   type OverviewInput,
 } from "./provider.js";
-
-export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 export interface AnthropicProviderOptions {
   apiKey?: string;

@@ -1,6 +1,7 @@
 // Builds the Markdown for the review-plan comment.
 
 import { createHash } from "node:crypto";
+import { ROLE_LABEL, ROLE_ORDER } from "../chunker/chunk.js";
 import type { ClassifiedFile, NoiseReason, ReviewedChunk } from "../types.js";
 
 /** Hidden line that lets us find our own comment again and update it. */
@@ -52,9 +53,11 @@ function fileEntry(input: RenderInput, file: ClassifiedFile): string {
 function renderChunk(input: RenderInput, chunk: ReviewedChunk, index: number, compact: boolean): string {
   const lines: string[] = [];
   const headline = chunk.summary
-    ? clean(chunk.summary.summary)
-    : `_Summary unavailable${chunk.summaryError ? `: ${clean(chunk.summaryError)}` : ""}._`;
-  lines.push(`- [ ] **${index}. ${chunk.title}** — ${headline}`);
+    ? ` — ${clean(chunk.summary.summary)}`
+    : chunk.summaryError
+      ? ` — _Summary unavailable: ${clean(chunk.summaryError)}._`
+      : ""; // AI summaries turned off, e.g. `npm run preview --no-ai`
+  lines.push(`- [ ] **${index}. ${chunk.title}**${headline}`);
 
   if (chunk.summary && !compact) {
     lines.push(`  - **Why:** ${clean(chunk.summary.why)}`);
@@ -92,7 +95,7 @@ function render(input: RenderInput, compact: boolean, maxChunks: number): string
   const parts = [COMMENT_MARKER, "## Review plan"];
   if (input.overview) parts.push(clean(input.overview));
   parts.push(`**${stats.join(" · ")}**`);
-  parts.push("Read the chunks in this order: types first, then logic, then config, tests and docs.");
+  parts.push(`Read the chunks in this order: ${ROLE_ORDER.map((r) => ROLE_LABEL[r].toLowerCase()).join(" → ")}.`);
 
   const shown = review.slice(0, maxChunks).map((c, i) => renderChunk(input, c, i + 1, compact));
   if (review.length > maxChunks) {

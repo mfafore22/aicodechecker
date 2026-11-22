@@ -4,9 +4,9 @@
 import type { Chunk, ClassifiedFile, FileRole } from "../types.js";
 
 /** Reading order: contracts first, then the logic, then how it's wired up and tested. */
-const ROLE_ORDER: FileRole[] = ["types", "source", "config", "test", "docs"];
+export const ROLE_ORDER: readonly FileRole[] = ["types", "source", "config", "test", "docs"];
 
-const ROLE_LABEL: Record<FileRole, string> = {
+export const ROLE_LABEL: Record<FileRole, string> = {
   types: "Types and interfaces",
   source: "Logic",
   config: "Config",
@@ -98,7 +98,6 @@ export function buildChunks(
   if (noise.length > 0) {
     chunks.push({
       title: "Skim only: generated, lockfile and formatting changes",
-      role: "config",
       skimOnly: true,
       files: [...noise].sort((a, b) => a.path.localeCompare(b.path)),
     });

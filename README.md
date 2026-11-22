@@ -73,6 +73,7 @@ GitHub PR event
 | [src/github/comment.ts](src/github/comment.ts) | Creates or updates the comment |
 | [src/pipeline.ts](src/pipeline.ts) | Runs the steps above in order and drops a review if a newer push arrived |
 | [src/preview.ts](src/preview.ts) | `npm run preview`: prints the plan for any PR, posts nothing |
+| [src/config.ts](src/config.ts) | Reads and checks every setting from `.env` |
 | [src/types.ts](src/types.ts) | Shared data types |
 
 ### How the chunker decides things

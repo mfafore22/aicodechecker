@@ -7,6 +7,7 @@
 // (without it GitHub allows about 60 requests an hour) and required for private ones.
 
 import { ProbotOctokit, type Logger } from "probot";
+import { loadConfig } from "./config.js";
 import { fetchPullRequest, type PullRequestRef } from "./github/fetch-pr.js";
 import { createLLMProvider } from "./llm/index.js";
 import { buildReviewPlan } from "./pipeline.js";
@@ -45,21 +46,24 @@ async function main(args: string[]): Promise<number> {
     console.error(USAGE);
     return args.includes("--help") ? 0 : 1;
   }
-  if (useAI && !process.env.ANTHROPIC_API_KEY) {
+  const config = loadConfig();
+  if (useAI && !config.llm.apiKey) {
     console.error("ANTHROPIC_API_KEY is not set. Add it to .env, or run with --no-ai to see the chunks only.");
     return 1;
   }
 
   const token = process.env.GITHUB_TOKEN;
   const octokit = new ProbotOctokit(token ? { auth: { token } } : {});
-  const concurrency = Number(process.env.LLM_CONCURRENCY) || 4;
 
   console.error(`· Fetching ${ref.owner}/${ref.repo}#${ref.pullNumber}${token ? "" : " (no GITHUB_TOKEN, public access)"}`);
   const pr = await fetchPullRequest(octokit, ref);
   console.error(`· ${pr.files.length} files changed${useAI ? ", asking the AI for summaries" : ""}`);
 
   const started = Date.now();
-  const plan = await buildReviewPlan({ log, concurrency, llm: useAI ? createLLMProvider() : undefined }, pr);
+  const plan = await buildReviewPlan(
+    { log, concurrency: config.llmConcurrency, llm: useAI ? createLLMProvider(config.llm) : undefined },
+    pr,
+  );
   console.error(`· ${plan.chunks.length} chunks in ${((Date.now() - started) / 1000).toFixed(1)}s\n`);
   console.log(plan.body);
   return 0;

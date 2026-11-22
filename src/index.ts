@@ -2,6 +2,7 @@
 // The handler returns right away; the review runs in the background.
 
 import type { ApplicationFunction, Probot } from "probot";
+import { loadConfig } from "./config.js";
 import { createLLMProvider, type LLMProvider } from "./llm/index.js";
 import { runReview } from "./pipeline.js";
 import { ReviewQueue } from "./queue.js";
@@ -20,20 +21,13 @@ export interface AppOptions {
   env?: NodeJS.ProcessEnv;
 }
 
-function positiveInt(value: string | undefined, fallback: number, name: string): number {
-  if (!value) return fallback;
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`${name} must be a whole number of 1 or more; got "${value}".`);
-  return n;
-}
-
 export function createApp(options: AppOptions = {}): ApplicationFunction {
   return (app: Probot) => {
-    const env = options.env ?? process.env;
-    const llm = options.llm ?? createLLMProvider(env);
+    const config = loadConfig(options.env);
+    const llm = options.llm ?? createLLMProvider(config.llm);
     const review = options.review ?? runReview;
-    const concurrency = positiveInt(env.LLM_CONCURRENCY, 4, "LLM_CONCURRENCY");
-    const queue = options.queue ?? new ReviewQueue(app.log, positiveInt(env.REVIEW_CONCURRENCY, 2, "REVIEW_CONCURRENCY"));
+    const concurrency = config.llmConcurrency;
+    const queue = options.queue ?? new ReviewQueue(app.log, config.reviewConcurrency);
 
     app.on([...REVIEW_EVENTS], async (context) => {
       const { pull_request: pr, repository } = context.payload;

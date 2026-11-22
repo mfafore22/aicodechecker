@@ -64,7 +64,8 @@ export interface ClassifiedFile extends ChangedFile {
 export interface Chunk {
   id: string;
   title: string;
-  role: FileRole;
+  /** What kind of files the chunk holds. Unset for the skim-only chunk, which mixes kinds. */
+  role?: FileRole;
   skimOnly: boolean;
   files: ClassifiedFile[];
 }
