@@ -86,16 +86,24 @@ function render(input: RenderInput, compact: boolean, maxChunks: number): string
   const deletions = allFiles.reduce((sum, f) => sum + f.deletions, 0);
 
   const stats = [
-    `${review.length} chunk${review.length === 1 ? "" : "s"} to review`,
     `${allFiles.length} file${allFiles.length === 1 ? "" : "s"}`,
     `+${additions} −${deletions}`,
   ];
+  if (review.length > 0) stats.unshift(`${review.length} chunk${review.length === 1 ? "" : "s"} to review`);
   if (skim) stats.push(`${skim.files.length} to skim`);
 
   const parts = [COMMENT_MARKER, "## Review plan"];
   if (input.overview) parts.push(clean(input.overview));
   parts.push(`**${stats.join(" · ")}**`);
-  parts.push(`Read the chunks in this order: ${ROLE_ORDER.map((r) => ROLE_LABEL[r].toLowerCase()).join(" → ")}.`);
+  if (review.length === 0) {
+    parts.push(
+      skim
+        ? "Nothing here needs a close read: every change is generated or cosmetic."
+        : "This PR has no file changes to review.",
+    );
+  } else if (review.length > 1) {
+    parts.push(`Read the chunks in this order: ${ROLE_ORDER.map((r) => ROLE_LABEL[r].toLowerCase()).join(" → ")}.`);
+  }
 
   const shown = review.slice(0, maxChunks).map((c, i) => renderChunk(input, c, i + 1, compact));
   if (review.length > maxChunks) {

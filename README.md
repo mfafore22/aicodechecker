@@ -96,6 +96,8 @@ GitHub PR event
 
 **Grouping and order:**
 - Files with the same role and the same folder (two levels deep, such as `src/api`) go in one chunk.
+- Tests go in the same chunk as the code they cover, so a change and its tests are read together. `src/api/users.test.ts` and `src/api/__tests__/` go with `src/api`; `test/helpers/` goes with `src/helpers` (or `helpers`, or `lib/helpers`). Tests with no matching changed code get their own chunk.
+- A chunk under 20 changed lines is merged into the closest chunk of the same kind (`src/server` into `src`), as long as the result stays under the size limit below.
 - Chunks are ordered types → logic → config → tests → docs, with skim-only last.
 - A chunk is split if it goes over 400 changed lines or about 60,000 characters of diff, so each LLM prompt stays small.
 - If GitHub doesn't return a diff for a file because it's too large, the comment says so and tells the reviewer to read that file directly. The app never cuts a diff short without saying so.

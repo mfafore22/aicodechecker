@@ -26,7 +26,7 @@ Goal for Phase 1: when a PR is opened or updated, post one comment with a review
 - [x] Background queue: [src/queue.ts](src/queue.ts) runs reviews in the app itself, at most 2 at a time, one per PR, and only the newest push of each PR
 - [x] Webhook server: [src/index.ts](src/index.ts) listens for opened, reopened and new-push events; [src/server.ts](src/server.ts) starts it
 - [x] [app.yml](app.yml) so Probot's setup page creates the GitHub App with the right permissions
-- [x] Tests for the diff reader, labeller, chunker, queue and webhook handler (66 tests in all)
+- [x] Tests for the diff reader, labeller, chunker, queue and webhook handler (66 tests at the time; 95 now)
 - [x] Fixed: a new empty file was marked "binary". It's now "empty file"; binary files are recognised by extension
 - [x] `npm test` works when VS Code opens the folder as `c:\` (lowercase), via [scripts/test.mjs](scripts/test.mjs)
 
@@ -50,5 +50,11 @@ All the code type-checks and the tests pass, and the server starts. It has not y
 10. [x] Fix known bug: a new empty file is wrongly marked "binary"
 11. [ ] Create the GitHub App and try it on a real PR (steps in the README)
 12. [ ] Adjust the chunking rules based on what real PRs show (try `npm run preview` on a few first)
+    - [x] Put tests in the same chunk as the code they test (`test/helpers/*` goes with `src/helpers/*`). Tests with no matching code keep their own chunk
+    - [x] Merge tiny chunks (under 20 changed lines) into the closest chunk of the same kind, if the result stays under the size limit
+    - [x] When nothing needs a close read, say so in one line instead of "0 chunks" and the reading order. Show the reading order only when there are 2 or more chunks
+    - [x] Fix "1 files" / "1 chunks" in the preview's progress lines
+
+    Found by previewing probot/probot#2373 (31 files came out as 14 chunks, tests 7 chunks away from their code) and #2369 (lockfile only). After the fix #2373 is 7 chunks, each with its tests. Still to do: preview a few more PRs, with AI summaries on.
 
 We explain each step before building it.

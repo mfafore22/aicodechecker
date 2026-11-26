@@ -57,14 +57,14 @@ async function main(args: string[]): Promise<number> {
 
   console.error(`· Fetching ${ref.owner}/${ref.repo}#${ref.pullNumber}${token ? "" : " (no GITHUB_TOKEN, public access)"}`);
   const pr = await fetchPullRequest(octokit, ref);
-  console.error(`· ${pr.files.length} files changed${useAI ? ", asking the AI for summaries" : ""}`);
+  console.error(`· ${pr.files.length} file${pr.files.length === 1 ? "" : "s"} changed${useAI ? ", asking the AI for summaries" : ""}`);
 
   const started = Date.now();
   const plan = await buildReviewPlan(
     { log, concurrency: config.llmConcurrency, llm: useAI ? createLLMProvider(config.llm) : undefined },
     pr,
   );
-  console.error(`· ${plan.chunks.length} chunks in ${((Date.now() - started) / 1000).toFixed(1)}s\n`);
+  console.error(`· ${plan.chunks.length} chunk${plan.chunks.length === 1 ? "" : "s"} in ${((Date.now() - started) / 1000).toFixed(1)}s\n`);
   console.log(plan.body);
   return 0;
 }

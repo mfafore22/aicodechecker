@@ -6,9 +6,10 @@ import { runReview } from "./pipeline.js";
 const job = { owner: "me", repo: "app", pullNumber: 7, headSha: "abc" };
 const log = { info: vi.fn(), warn: vi.fn() } as unknown as Logger;
 
+// Each over the 20-line merge threshold, so they stay two separate chunks.
 const files = [
-  { filename: "src/api/users.ts", status: "modified", additions: 2, deletions: 0, patch: "@@ -1 +1,2 @@\n a\n+b" },
-  { filename: "src/lib/mail.ts", status: "modified", additions: 1, deletions: 0, patch: "@@ -1 +1,2 @@\n a\n+b" },
+  { filename: "src/api/users.ts", status: "modified", additions: 25, deletions: 0, patch: "@@ -1 +1,2 @@\n a\n+b" },
+  { filename: "src/lib/mail.ts", status: "modified", additions: 25, deletions: 0, patch: "@@ -1 +1,2 @@\n a\n+b" },
   { filename: "yarn.lock", status: "modified", additions: 50, deletions: 50, patch: "@@ -1 +1 @@\n-x\n+y" },
 ];
 

@@ -47,10 +47,26 @@ describe("renderReviewPlan", () => {
     expect(md).not.toContain("Summary unavailable");
   });
 
-  it("states the reading order the chunker actually uses", () => {
-    expect(renderReviewPlan({ ...pr, chunks: sampleChunks() })).toContain(
+  it("states the reading order the chunker actually uses, when there's more than one chunk", () => {
+    const [chunk, skim] = sampleChunks();
+    const two = [chunk, { ...chunk, id: "chunk-2", title: "Logic: src/lib" }, skim];
+    expect(renderReviewPlan({ ...pr, chunks: two })).toContain(
       "Read the chunks in this order: types and interfaces → logic → config → tests → docs.",
     );
+    expect(renderReviewPlan({ ...pr, chunks: sampleChunks() })).not.toContain("Read the chunks in this order");
+  });
+
+  it("says nothing needs a close read when every file is noise", () => {
+    const skimOnly = sampleChunks().filter((c) => c.skimOnly);
+    const md = renderReviewPlan({ ...pr, chunks: skimOnly });
+    expect(md).toContain("**1 file · +900 −400 · 1 to skim**");
+    expect(md).toContain("Nothing here needs a close read");
+    expect(md).not.toContain("0 chunks");
+    expect(md).not.toContain("Read the chunks in this order");
+  });
+
+  it("handles a PR with no files", () => {
+    expect(renderReviewPlan({ ...pr, chunks: [] })).toContain("This PR has no file changes to review.");
   });
 
   it("stays under GitHub's comment size limit for huge PRs", () => {
